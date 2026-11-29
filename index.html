@@ -13,6 +13,9 @@
 @media(max-height:520px) and (max-width:749px){.rw__head{padding-top:14px}.rw__sub{display:none}.rw__title{font-size:min(24px,36px)}.rw__mhead{padding-top:18px;padding-bottom:10px}}
 @media(hover:none){.rw__item:hover .rw__media img{transform:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}.rw__sweep{display:none}}
+
+/* Keep the full product rail (including the bundle total and CTA) reachable when it exceeds the viewport. */
+@media (min-width:750px){.rw__panel-inner{position:relative;inset:auto;min-height:100%;height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}.rw__look-panel{flex:0 0 auto}.rw__items{flex:0 0 auto;overflow:visible}.rw__bundle{flex:0 0 auto}}
 </style>
 </head>
 <body>
