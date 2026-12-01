@@ -1,0 +1,20 @@
+name = "after-house-runway"
+main = "worker/index.ts"
+compatibility_date = "2024-12-01"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+
+[vars]
+AZURE_FLUX_ENDPOINT = "https://runway-resource.services.ai.azure.com/providers/blackforestlabs/v1/flux-2-flex?api-version=preview"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "runway-db"
+database_id = "ed350717-b4d0-4145-8c3a-8ac6a3e0380c"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "runway-media"
+

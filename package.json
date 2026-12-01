@@ -1,0 +1,18 @@
+{
+  "name": "after-house-runway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "db:migrate:local": "wrangler d1 execute runway-db --local --file=migrations/0001_init.sql && wrangler d1 execute runway-db --local --file=migrations/0002_catalog_products.sql && wrangler d1 execute runway-db --local --file=migrations/0003_catalog_discount.sql && wrangler d1 execute runway-db --local --file=migrations/0004_products_discount.sql",
+    "db:migrate:remote": "wrangler d1 execute runway-db --remote --file=migrations/0001_init.sql && wrangler d1 execute runway-db --remote --file=migrations/0002_catalog_products.sql && wrangler d1 execute runway-db --remote --file=migrations/0003_catalog_discount.sql && wrangler d1 execute runway-db --remote --file=migrations/0004_products_discount.sql",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "hono": "^4.6.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.1"
+  }
+}

@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>After House — Runway Admin</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--bg:#fff;--ink:#151413;--muted:#66625c;--line:#d8d5d0;--soft:#f6f5f3;--accent:#151413;--ok:#166534;--err:#991b1b}
+  body{margin:0;font-family:Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit}
+  a{color:inherit;text-decoration:none}
+  [hidden]{display:none!important}
+
+  .hdr{min-height:68px;padding:10px 32px;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:20}
+  .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+  .brand svg{width:28px;height:24px;fill:none;stroke:currentColor;stroke-width:1.45;flex:none}
+  .brand-txt{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+  .tabs{display:flex;gap:8px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{padding:8px 14px;border:1px solid transparent;background:none;cursor:pointer;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  .tab.is-on{border-color:var(--ink);color:var(--ink);font-weight:600}
+  .hdr-link{font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:9px 14px;border:1px solid var(--line);white-space:nowrap}
+  .hdr-link:hover{border-color:var(--ink)}
+
+  .wrap{max-width:1280px;margin:0 auto;padding:28px 32px 64px}
+  .grid-2{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:start}
+  .sticky-card{position:sticky;top:88px}
+  @media(max-width:980px){.grid-2{grid-template-columns:1fr}.sticky-card{position:static}.hdr{padding:10px 16px}.wrap{padding:20px 16px 48px}}
+
+  .card{border:1px solid var(--line);background:#fff;padding:22px;margin-bottom:20px}
+  .card h2{margin:0 0 6px;font-size:16px;font-weight:500;letter-spacing:-.01em}
+  .sub{margin:0 0 16px;font-size:12px;color:var(--muted);line-height:1.45}
+
+  .models-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:12px}
+  .model-card{border:1px solid var(--line);padding:6px;cursor:pointer;background:#fff;text-align:center;position:relative;transition:border-color .2s}
+  .model-card.is-on{border:2px solid var(--ink)}
+  .model-card img{width:100%;aspect-ratio:9/16;object-fit:contain;background:var(--soft);display:block}
+  .model-card span{display:block;font-size:11px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .upload-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:700px){.upload-row{grid-template-columns:1fr}}
+  .slot-box{border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px;background:#fff}
+  .slot-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+  .drop{position:relative;aspect-ratio:4/5;border:1px dashed var(--line);background:var(--soft);display:grid;place-items:center;cursor:pointer;overflow:hidden;text-align:center;padding:8px;font-size:11px;color:var(--muted)}
+  .drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+  .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+  label.lbl{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  input.inp,select.inp,textarea.inp{width:100%;padding:9px 10px;border:1px solid var(--line);background:#fff;font-size:12px}
+  textarea.inp{resize:vertical}
+  input.inp:focus,select.inp:focus,textarea.inp:focus{outline:none;border-color:var(--ink)}
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .chk{display:flex;align-items:center;gap:6px;font-size:11px;cursor:pointer}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.sec{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn.sec:hover{border-color:var(--ink)}
+  .btn.sm{padding:7px 12px;font-size:10px}
+  .btn.danger{background:#fff;color:var(--err);border-color:#fca5a5}
+
+  .poses-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .pose-card{border:1px solid var(--line);padding:6px;cursor:pointer;background:#fff;text-align:center}
+  .pose-card.is-on{border:2px solid var(--ink)}
+  .pose-card img{width:100%;aspect-ratio:9/16;object-fit:contain;background:var(--soft);display:block}
+  .pose-card span{display:block;font-size:11px;margin-top:6px}
+
+  .preview-stage{position:relative;width:100%;max-width:340px;margin:0 auto;aspect-ratio:9/16;border:1px solid var(--line);background:repeating-conic-gradient(#f2f2f2 0% 25%,#fff 0% 50%) 50%/16px 16px;overflow:hidden;cursor:crosshair}
+  .preview-stage.solid{background:#fff}
+  .preview-stage img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;display:block;transition:opacity .4s ease,filter .4s ease}
+  .preview-stage.is-polishing img{animation:cut-pulse 1.3s ease-in-out infinite;filter:brightness(1.04) contrast(.96)}
+  .preview-stage.is-polishing::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.8) 50%,transparent 80%);transform:translateX(-120%);animation:cut-polish 1.15s ease-in-out infinite;pointer-events:none;z-index:2}
+  .preview-stage img.is-ready{animation:cut-reveal .45s ease forwards}
+  @keyframes cut-pulse{0%,100%{opacity:.45}50%{opacity:.88}}
+  @keyframes cut-polish{to{transform:translateX(120%)}}
+  @keyframes cut-reveal{from{opacity:.35;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+  .pin-dot{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;box-shadow:0 2px 8px #0004;pointer-events:none}
+  .pin-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+  .pin-btn{padding:6px 12px;border:1px solid var(--line);background:#fff;font-size:11px;cursor:pointer}
+  .pin-btn.is-on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  .status{font-size:12px;padding:10px 12px;border:1px solid var(--line);background:var(--soft);margin-top:12px;line-height:1.4}
+  .status.ok{border-color:#86efac;background:#f0fdf4;color:var(--ok)}
+  .status.err{border-color:#fca5a5;background:#fef2f2;color:var(--err)}
+
+  .looks-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+  .look-item{border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px}
+  .look-item img{width:100%;aspect-ratio:9/16;object-fit:contain;background:var(--soft)}
+  .look-item-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .badge{font-size:9px;letter-spacing:.12em;text-transform:uppercase;padding:3px 7px;border:1px solid var(--line)}
+  .badge.live{border-color:#86efac;color:var(--ok);background:#f0fdf4}
+
+  .auth-backdrop{position:fixed;inset:0;background:rgba(21,20,19,.55);display:grid;place-items:center;z-index:100;padding:16px}
+  .auth-box{background:#fff;padding:28px;width:min(400px,100%);border:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+  .auth-box h1{margin:0;font-size:20px;font-weight:400}
+
+  @media(max-width:749px){
+    .hdr{flex-wrap:wrap;gap:10px;padding:12px 14px}
+    .brand-txt{font-size:10px;letter-spacing:.12em}
+    .tabs{order:3;width:100%;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--line);padding-top:8px}
+    .tab{padding:7px 11px;font-size:11px}
+    .hdr-link{padding:7px 10px;font-size:10px}
+    .wrap{padding:14px 12px 44px}
+    .card{padding:16px 14px;margin-bottom:14px}
+    .models-grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+    .poses-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+    .looks-list{grid-template-columns:1fr!important}
+    .preview-stage{max-width:280px}
+    input.inp,select.inp,textarea.inp{font-size:16px}
+    #generate-btn,#publish-btn,#cat-save-btn,#save-model-btn{width:100%}
+  }
+  @media(max-width:480px){
+    .row-2{grid-template-columns:1fr!important}
+  }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="brand">
+    <svg viewBox="0 0 36 30" aria-hidden="true"><path d="M2 27 9.5 3h2L19 27M4.5 19h11M22 3v24M22 15h12M34 3v24"/></svg>
+    <span class="brand-txt">After House · Runway Admin</span>
+  </div>
+  <nav class="tabs" aria-label="Admin sections">
+    <button class="tab is-on" data-tab="create">Create Look</button>
+    <button class="tab" data-tab="looks">Manage Looks</button>
+    <button class="tab" data-tab="catalog">Shop Catalog</button>
+    <button class="tab" data-tab="models">Base Models</button>
+  </nav>
+  <a class="hdr-link" href="./" target="_blank" rel="noopener">View Runway ↗</a>
+  <button class="btn sec sm" id="logout-btn" hidden>Lock</button>
+</header>
+
+<main class="wrap">
+  <!-- TAB 1: CREATE LOOK -->
+  <section id="tab-create" class="grid-2">
+    <div>
+      <div class="card">
+        <h2>1. Choose Base Model</h2>
+        <p class="sub">Pick one of your saved studio models, or upload a one-off model photo.</p>
+        <div class="models-grid" id="base-models-grid"></div>
+        <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <label class="btn sec sm" style="position:relative;overflow:hidden">
+            Use one-off model photo
+            <input type="file" id="oneoff-model-input" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer">
+          </label>
+          <span id="selected-model-label" style="font-size:11px;color:var(--muted)">No model selected</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Upload Products & Enter Details</h2>
+        <p class="sub">Upload Upper, Bottom, and Shoes photos to dress the selected model in all 3 items.</p>
+        <div class="upload-row" id="slots-container"></div>
+        <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <div>
+            <label class="lbl" for="pose-count">Pose Variations</label>
+            <select class="inp" id="pose-count" style="width:120px">
+              <option value="2">2 poses</option>
+              <option value="3" selected>3 poses</option>
+            </select>
+          </div>
+          <button class="btn" id="generate-btn" style="margin-top:16px">Generate Runway Poses</button>
+        </div>
+        <div id="gen-status" class="status" hidden></div>
+        <div class="poses-grid" id="poses-grid"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card sticky-card">
+        <h2>3. Cutout Preview, Pins & Publish</h2>
+        <p class="sub">Select a generated pose to auto-remove the background, click the model to place pins 1–3, then publish.</p>
+
+        <div class="pin-bar">
+          <button class="pin-btn is-on" data-active-pin="0">Pin 1: Upper</button>
+          <button class="pin-btn" data-active-pin="1">Pin 2: Bottom</button>
+          <button class="pin-btn" data-active-pin="2">Pin 3: Shoes</button>
+        </div>
+
+        <div class="preview-stage" id="preview-stage" title="Click on the model to place the active pin">
+          <img id="preview-img" alt="Runway preview" hidden>
+          <span class="pin-dot" id="pin-dot-0" style="left:50%;top:32%">1</span>
+          <span class="pin-dot" id="pin-dot-1" style="left:50%;top:62%">2</span>
+          <span class="pin-dot" id="pin-dot-2" style="left:50%;top:92%">3</span>
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:center;margin-top:10px;flex-wrap:wrap;align-items:center">
+          <label class="chk"><input type="checkbox" id="bg-remove-chk" checked> Auto transparent cutout</label>
+          <label class="chk"><input type="checkbox" id="solid-bg-chk"> White stage preview</label>
+          <label class="chk" title="Adjust edge sensitivity if using studio cutout">Cutout tolerance <input type="range" id="bg-tol" min="8" max="65" value="28" style="width:76px"></label>
+        </div>
+        <div id="bg-status" class="status" hidden></div>
+
+        <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px">
+          <div class="row-2">
+            <div>
+              <label class="lbl" for="look-title">Look Title</label>
+              <input class="inp" id="look-title" placeholder="e.g. Gallery Opening" value="New Runway Look">
+            </div>
+            <div>
+              <label class="lbl" for="bundle-discount">Bundle Discount (%)</label>
+              <input class="inp" id="bundle-discount" type="number" min="0" max="50" value="10">
+            </div>
+          </div>
+          <label class="chk"><input type="checkbox" id="publish-now" checked> Publish immediately to live Runway</label>
+          <button class="btn" id="publish-btn" disabled>Save & Publish Look</button>
+          <div id="publish-status" class="status" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MANAGE LOOKS -->
+  <section id="tab-looks" hidden>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <h2 style="margin:0">Saved Runway Looks</h2>
+          <p class="sub" style="margin:4px 0 0">Published looks appear dynamically on the storefront.</p>
+        </div>
+        <button class="btn sec sm" id="refresh-looks-btn">Refresh</button>
+      </div>
+      <div class="looks-list" id="looks-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SHOP CATALOG -->
+  <section id="tab-catalog" hidden>
+    <div class="grid-2">
+      <div class="card">
+        <h2>Add Category Product</h2>
+        <p class="sub">Upload individual clothing items by category to display in the collection grid below the Runway.</p>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="row-2">
+            <div>
+              <label class="lbl" for="cat-category">Category</label>
+              <select class="inp" id="cat-category">
+                <option value="Upper">Upper</option>
+                <option value="Bottom">Bottom</option>
+                <option value="Footwear">Footwear</option>
+                <option value="Outerwear">Outerwear</option>
+                <option value="Accessories">Accessories</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl" for="cat-name">Product Name</label>
+              <input class="inp" id="cat-name" placeholder="e.g. Heavyweight Boxy Tee">
+            </div>
+          </div>
+          <div class="row-2">
+            <div>
+              <label class="lbl" for="cat-vendor">Brand / Vendor</label>
+              <input class="inp" id="cat-vendor" value="After House">
+            </div>
+            <div>
+              <label class="lbl" for="cat-sizes">Sizes (comma-separated)</label>
+              <input class="inp" id="cat-sizes" value="S,M,L,XL">
+            </div>
+          </div>
+          <div class="row-2" style="grid-template-columns:1fr 1fr 1fr">
+            <div>
+              <label class="lbl" for="cat-orig-price">Original Price (₹)</label>
+              <input class="inp" id="cat-orig-price" type="number" step="0.01" value="1999">
+            </div>
+            <div>
+              <label class="lbl" for="cat-discount">Discount (%)</label>
+              <input class="inp" id="cat-discount" type="number" min="0" max="95" step="1" value="20">
+            </div>
+            <div>
+              <label class="lbl" for="cat-final-price">Final Price (₹)</label>
+              <input class="inp" id="cat-final-price" readonly value="1599.20" style="background:var(--soft)">
+            </div>
+          </div>
+          <div>
+            <label class="lbl" for="cat-desc">Product Details / Description</label>
+            <textarea class="inp" id="cat-desc" rows="2" placeholder="Fabric, fit, styling notes..."></textarea>
+          </div>
+          <div>
+            <label class="lbl" for="cat-url">Product URL (optional)</label>
+            <input class="inp" id="cat-url" placeholder="https://...">
+          </div>
+          <div style="display:flex;gap:16px;align-items:center">
+            <label class="chk"><input type="checkbox" id="cat-new"> Mark as New</label>
+            <label class="chk"><input type="checkbox" id="cat-pub" checked> Publish immediately</label>
+          </div>
+          <div>
+            <label class="lbl">Product Image</label>
+            <div class="drop" style="max-width:220px;aspect-ratio:4/5">
+              <span>Drop or click<br>to upload image</span>
+              <img id="cat-preview" alt="" hidden>
+              <input type="file" id="cat-file" accept="image/*">
+            </div>
+          </div>
+          <button class="btn" id="cat-save-btn">Save Product to Catalog</button>
+          <div id="cat-status" class="status" hidden></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap">
+          <h2 style="margin:0">Catalog Products</h2>
+          <select class="inp" id="cat-filter" style="width:140px">
+            <option value="All">All Categories</option>
+            <option value="Upper">Upper</option>
+            <option value="Bottom">Bottom</option>
+            <option value="Footwear">Footwear</option>
+            <option value="Outerwear">Outerwear</option>
+            <option value="Accessories">Accessories</option>
+          </select>
+        </div>
+        <div class="looks-list" id="cat-list" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: BASE MODELS -->
+  <section id="tab-models" hidden>
+    <div class="card" style="max-width:640px">
+      <h2>Add Studio Base Model</h2>
+      <p class="sub">Upload 4–6 consistent full-body studio model photos to reuse across looks.</p>
+      <div class="row-2" style="margin-bottom:12px">
+        <div>
+          <label class="lbl" for="new-model-name">Model Name</label>
+          <input class="inp" id="new-model-name" placeholder="e.g. Model 01 — Studio Front">
+        </div>
+        <div>
+          <label class="lbl" for="new-model-file">Photo</label>
+          <input class="inp" id="new-model-file" type="file" accept="image/*">
+        </div>
+      </div>
+      <button class="btn" id="save-model-btn">Save Base Model</button>
+      <div id="model-save-status" class="status" hidden></div>
+    </div>
+    <div class="card">
+      <h2>Saved Base Models</h2>
+      <div class="models-grid" id="manage-models-grid"></div>
+    </div>
+  </section>
+</main>
+
+<!-- AUTH MODAL -->
+<div class="auth-backdrop" id="auth-modal">
+  <form class="auth-box" id="auth-form">
+    <h1>Runway Admin Sign In</h1>
+    <p class="sub" style="margin:0">Enter your admin password to continue.</p>
+    <div>
+      <label class="lbl" for="admin-pass">Admin Password</label>
+      <input class="inp" id="admin-pass" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn" type="submit">Unlock Admin</button>
+    <div id="auth-err" class="status err" hidden></div>
+  </form>
+</div>
+
+<script type="module">
+  const SLOTS = [
+    { key: 'upper', label: 'Upper', defaultName: 'Graphic Tee', defaultPrice: 149, defaultSizes: 'S,M,L,XL', isShoe: false },
+    { key: 'bottom', label: 'Bottom', defaultName: 'Pleated Trousers', defaultPrice: 179, defaultSizes: 'S,M,L,XL', isShoe: false },
+    { key: 'shoes', label: 'Shoes', defaultName: 'Studio Sneakers', defaultPrice: 149, defaultSizes: '40,41,42,43,44,45,46', isShoe: true },
+  ];
+
+  const state = {
+    token: sessionStorage.getItem('runway_admin_token') || '',
+    baseModels: [],
+    selectedModelId: null,
+    oneOffModelDataUrl: null,
+    slotImages: { upper: null, bottom: null, shoes: null },
+    poses: [],
+    selectedPoseRaw: null,
+    selectedPoseCutout: null,
+    cutoutJobId: 0,
+    cutoutReady: false,
+    activePin: 0,
+    pins: [[50, 32], [50, 62], [50, 92]],
+    bgRemover: null,
+  };
+
+  const $ = (s) => document.querySelector(s);
+  const showStatus = (el, msg, kind = '') => {
+    el.textContent = msg;
+    el.className = 'status' + (kind ? ' ' + kind : '');
+    el.hidden = false;
+  };
+
+  function fileToDataUrl(file, maxDim = 1400) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => resolve(reader.result);
+        img.onload = () => {
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, {
+      ...opts,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(state.token ? { Authorization: `Bearer ${state.token}` } : {}),
+        ...(opts.headers || {}),
+      },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      sessionStorage.removeItem('runway_admin_token');
+      state.token = '';
+      $('#auth-modal').hidden = false;
+    }
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return data;
+  }
+
+  // Render 3 product slot cards
+  function renderSlots() {
+    $('#slots-container').innerHTML = SLOTS.map((s) => `
+      <div class="slot-box" data-slot="${s.key}">
+        <div class="slot-head"><span>${s.label}</span><label class="chk"><input type="checkbox" class="slot-new"> New</label></div>
+        <div class="drop">
+          <span>Drop or click<br>to upload ${s.label}</span>
+          <img class="slot-preview" alt="" hidden>
+          <input type="file" accept="image/*" class="slot-file">
+        </div>
+        <div><label class="lbl">Product Name</label><input class="inp slot-name" value="${s.defaultName}"></div>
+        <div class="row-2">
+          <div><label class="lbl">Brand</label><input class="inp slot-vendor" value="After House"></div>
+          <div><label class="lbl">Sizes</label><input class="inp slot-sizes" value="${s.defaultSizes}"></div>
+        </div>
+        <div class="row-2" style="grid-template-columns:1fr 1fr 1fr">
+          <div><label class="lbl">Orig. (₹)</label><input class="inp slot-orig" type="number" step="0.01" value="${s.defaultPrice}"></div>
+          <div><label class="lbl">Disc (%)</label><input class="inp slot-disc" type="number" min="0" max="95" value="0"></div>
+          <div><label class="lbl">Final (₹)</label><input class="inp slot-final" readonly value="${s.defaultPrice.toFixed(2)}" style="background:var(--soft)"></div>
+        </div>
+        <div><label class="lbl">Product Description</label><textarea class="inp slot-desc" rows="2" placeholder="Fabric, fit, details..."></textarea></div>
+        <div><label class="lbl">Product URL (optional)</label><input class="inp slot-url" placeholder="https://..."></div>
+        <label class="chk" style="padding-top:2px"><input type="checkbox" class="slot-add-shop"> Add to Shop the Collection</label>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('.slot-box').forEach((box) => {
+      const slot = box.dataset.slot;
+      const input = box.querySelector('.slot-file');
+      const img = box.querySelector('.slot-preview');
+      const origEl = box.querySelector('.slot-orig');
+      const discEl = box.querySelector('.slot-disc');
+      const finalEl = box.querySelector('.slot-final');
+      const syncSlotPrice = () => {
+        const o = Number(origEl.value) || 0;
+        const d = Math.max(0, Math.min(95, Number(discEl.value) || 0));
+        finalEl.value = (o * (1 - d / 100)).toFixed(2);
+      };
+      origEl.addEventListener('input', syncSlotPrice);
+      discEl.addEventListener('input', syncSlotPrice);
+      input.addEventListener('change', async () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        const dataUrl = await fileToDataUrl(file, 1024);
+        state.slotImages[slot] = dataUrl;
+        img.src = dataUrl;
+        img.hidden = false;
+      });
+    });
+  }
+
+  async function loadBaseModels() {
+    const { models } = await api('/api/models');
+    state.baseModels = models || [];
+    const renderGrid = (host, canDelete) => {
+      if (!state.baseModels.length) {
+        host.innerHTML = '<p class="sub" style="grid-column:1/-1;margin:0">No saved base models yet. Upload one in the Base Models tab or use a one-off photo below.</p>';
+        return;
+      }
+      host.innerHTML = state.baseModels.map((m) => `
+        <div class="model-card ${state.selectedModelId === m.id ? 'is-on' : ''}" data-model-id="${m.id}">
+          <img src="${m.imageUrl}" alt="${m.name}">
+          <span>${m.name}</span>
+          ${canDelete ? `<button class="btn danger sm" data-del-model="${m.id}" style="margin-top:6px;width:100%">Delete</button>` : ''}
+        </div>
+      `).join('');
+    };
+    renderGrid($('#base-models-grid'), false);
+    renderGrid($('#manage-models-grid'), true);
+
+    $('#base-models-grid').querySelectorAll('.model-card').forEach((c) => {
+      c.onclick = () => {
+        state.selectedModelId = c.dataset.modelId;
+        state.oneOffModelDataUrl = null;
+        $('#selected-model-label').textContent = `Selected: ${c.querySelector('span').textContent}`;
+        loadBaseModels();
+      };
+    });
+
+    $('#manage-models-grid').querySelectorAll('[data-del-model]').forEach((b) => {
+      b.onclick = async (e) => {
+        e.stopPropagation();
+        await api(`/api/admin/models/${b.dataset.delModel}`, { method: 'DELETE' });
+        await loadBaseModels();
+      };
+    });
+  }
+
+  $('#oneoff-model-input').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    state.oneOffModelDataUrl = await fileToDataUrl(file, 1200);
+    state.selectedModelId = null;
+    $('#selected-model-label').textContent = `One-off photo: ${file.name}`;
+    loadBaseModels();
+  });
+
+  // Generate 2-3 poses
+  $('#generate-btn').addEventListener('click', async () => {
+    if (!state.selectedModelId && !state.oneOffModelDataUrl) {
+      return showStatus($('#gen-status'), 'Select a base model or upload a one-off model photo first.', 'err');
+    }
+    if (!state.slotImages.upper || !state.slotImages.bottom || !state.slotImages.shoes) {
+      return showStatus($('#gen-status'), 'Please upload Upper, Bottom, and Shoes images.', 'err');
+    }
+    const btn = $('#generate-btn');
+    btn.disabled = true;
+    const t0 = Date.now();
+    const timer = setInterval(() => {
+      showStatus($('#gen-status'), `Generating images... (${Math.round((Date.now() - t0) / 1000)}s)`);
+    }, 500);
+    try {
+      const { poses } = await api('/api/admin/generate', {
+        method: 'POST',
+        body: JSON.stringify({
+          baseModelId: state.selectedModelId,
+          baseModelDataUrl: state.oneOffModelDataUrl,
+          upperDataUrl: state.slotImages.upper,
+          bottomDataUrl: state.slotImages.bottom,
+          shoesDataUrl: state.slotImages.shoes,
+          count: Number($('#pose-count').value),
+        }),
+      });
+      state.poses = poses;
+      state.selectedPoseRaw = null;
+      state.selectedPoseCutout = null;
+      state.cutoutReady = false;
+      state.cutoutJobId++;
+      $('#preview-stage').classList.remove('is-polishing');
+      $('#preview-img').hidden = true;
+      $('#publish-btn').disabled = true;
+      $('#bg-status').hidden = true;
+      showStatus($('#gen-status'), `Generated ${poses.length} poses in ${((Date.now() - t0) / 1000).toFixed(1)}s. Click the pose you want to polish & clear its background.`, 'ok');
+      $('#poses-grid').innerHTML = poses.map((p, idx) => `
+        <div class="pose-card" data-pose-idx="${idx}">
+          <img src="${p.dataUrl}" alt="${p.label}">
+          <span>${p.label}</span>
+        </div>
+      `).join('');
+      $('#poses-grid').querySelectorAll('.pose-card').forEach((card) => {
+        card.onclick = () => selectPose(Number(card.dataset.poseIdx));
+      });
+    } catch (err) {
+      showStatus($('#gen-status'), err.message, 'err');
+    } finally {
+      clearInterval(timer);
+      btn.disabled = false;
+    }
+  });
+
+  function floodFillCutout(dataUrl, tolerance = 28) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const w = img.width, h = img.height;
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const im = ctx.getImageData(0, 0, w, h);
+        const d = im.data;
+        // Sample background color from the 4 corners
+        const corners = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h * w) - 1) * 4];
+        let br = 0, bg = 0, bb = 0;
+        for (const c of corners) { br += d[c]; bg += d[c + 1]; bb += d[c + 2]; }
+        br /= 4; bg /= 4; bb /= 4;
+
+        const visited = new Uint8Array(w * h);
+        const queue = new Int32Array(w * h);
+        let head = 0, tail = 0;
+        const push = (idx) => {
+          if (visited[idx]) return;
+          visited[idx] = 1;
+          queue[tail++] = idx;
+        };
+        for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+        for (let y = 0; y < h; y++) { push(y * w); push(y * w + (w - 1)); }
+
+        const maxDist = tolerance * 1.75;
+        while (head < tail) {
+          const idx = queue[head++];
+          const p = idx * 4;
+          const dist = Math.hypot(d[p] - br, d[p + 1] - bg, d[p + 2] - bb);
+          if (dist <= maxDist) {
+            // Feather alpha near the threshold
+            const fade = dist > maxDist * 0.7 ? Math.round(((dist - maxDist * 0.7) / (maxDist * 0.3)) * 255) : 0;
+            d[p + 3] = Math.min(d[p + 3], fade);
+            if (fade < 128) {
+              const x = idx % w, y = (idx - x) / w;
+              if (x > 0) push(idx - 1);
+              if (x < w - 1) push(idx + 1);
+              if (y > 0) push(idx - w);
+              if (y < h - 1) push(idx + w);
+            }
+          }
+        }
+        ctx.putImageData(im, 0, 0);
+        resolve(canvas.toDataURL('image/png'));
+      };
+      img.src = dataUrl;
+    });
+  }
+
+  function trimAndFitCutout(dataUrl) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const w = img.width, h = img.height;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const d = ctx.getImageData(0, 0, w, h).data;
+        let minX = w, minY = h, maxX = -1, maxY = -1;
+        for (let y = 0; y < h; y++) {
+          let rowCount = 0, rowMinX = w, rowMaxX = -1;
+          for (let x = 0; x < w; x++) {
+            if (d[(y * w + x) * 4 + 3] > 140) {
+              rowCount++;
+              if (x < rowMinX) rowMinX = x;
+              if (x > rowMaxX) rowMaxX = x;
+            }
+          }
+          if (rowCount >= 3) {
+            if (rowMinX < minX) minX = rowMinX;
+            if (rowMaxX > maxX) maxX = rowMaxX;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+        if (maxX <= minX || maxY <= minY) return resolve(dataUrl);
+        const bw = maxX - minX + 1, bh = maxY - minY + 1;
+        const outW = 720, outH = 1280; // 9:16 Runway aspect
+        const out = document.createElement('canvas');
+        out.width = outW; out.height = outH;
+        const octx = out.getContext('2d');
+        const targetH = outH * 0.97;
+        const targetW = outW * 0.94;
+        const scale = Math.min(targetH / bh, targetW / bw);
+        const dw = bw * scale, dh = bh * scale;
+        const dx = (outW - dw) / 2;
+        const dy = outH - dh; // Shoes flush at bottom edge on .rw__shadow
+        octx.drawImage(c, minX, minY, bw, bh, dx, dy, dw, dh);
+        resolve(out.toDataURL('image/png'));
+      };
+      img.src = dataUrl;
+    });
+  }
+
+  async function removeBg(dataUrl) {
+    let cutout;
+    try {
+      if (!state.bgRemover) {
+        const mod = await import('https://esm.sh/@imgly/background-removal@1.5.5');
+        state.bgRemover = mod.removeBackground || mod.default;
+      }
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      const outBlob = await Promise.race([
+        state.bgRemover(blob, { publicPath: 'https://staticimgly.com/@imgly/background-removal-data/1.5.5/dist/' }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('AI cutout timeout')), 25000)),
+      ]);
+      cutout = await new Promise((resolve) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.readAsDataURL(outBlob);
+      });
+    } catch {
+      cutout = await floodFillCutout(dataUrl, Number($('#bg-tol').value) || 28);
+    }
+    return trimAndFitCutout(cutout);
+  }
+
+  async function selectPose(idx) {
+    $('#poses-grid').querySelectorAll('.pose-card').forEach((c, i) => c.classList.toggle('is-on', i === idx));
+    const raw = state.poses[idx]?.dataUrl;
+    if (!raw) return;
+    const jobId = ++state.cutoutJobId;
+    state.selectedPoseRaw = raw;
+    state.selectedPoseCutout = null;
+    state.cutoutReady = false;
+    $('#publish-btn').disabled = true;
+    const previewImg = $('#preview-img');
+    const stage = $('#preview-stage');
+    previewImg.classList.remove('is-ready');
+    previewImg.src = raw;
+    previewImg.hidden = false;
+
+    if ($('#bg-remove-chk').checked) {
+      stage.classList.add('is-polishing');
+      showStatus($('#bg-status'), `Polishing & clearing background for Pose ${idx + 1}...`);
+      try {
+        const cutout = await removeBg(raw);
+        if (jobId !== state.cutoutJobId) return;
+        state.selectedPoseCutout = cutout;
+        state.cutoutReady = true;
+        stage.classList.remove('is-polishing');
+        previewImg.src = cutout;
+        void previewImg.offsetWidth;
+        previewImg.classList.add('is-ready');
+        $('#publish-btn').disabled = false;
+        showStatus($('#bg-status'), 'Background cleared! Click the model to adjust pins 1–3, then publish.', 'ok');
+      } catch (err) {
+        if (jobId !== state.cutoutJobId) return;
+        stage.classList.remove('is-polishing');
+        state.selectedPoseCutout = raw;
+        state.cutoutReady = true;
+        $('#publish-btn').disabled = false;
+        showStatus($('#bg-status'), `Auto background removal failed (${err.message}); using original image.`, 'err');
+      }
+    } else {
+      stage.classList.remove('is-polishing');
+      state.selectedPoseCutout = raw;
+      state.cutoutReady = true;
+      $('#publish-btn').disabled = false;
+      $('#bg-status').hidden = true;
+    }
+  }
+
+  $('#bg-remove-chk').addEventListener('change', () => {
+    if (!state.selectedPoseRaw) return;
+    if ($('#bg-remove-chk').checked) {
+      const idx = [...$('#poses-grid').querySelectorAll('.pose-card')].findIndex((c) => c.classList.contains('is-on'));
+      if (idx >= 0) selectPose(idx);
+    } else {
+      state.selectedPoseCutout = state.selectedPoseRaw;
+      $('#preview-img').src = state.selectedPoseRaw;
+      $('#bg-status').hidden = true;
+    }
+  });
+
+  $('#bg-tol').addEventListener('input', async () => {
+    if (!state.selectedPoseRaw || !$('#bg-remove-chk').checked) return;
+    const rawCut = await floodFillCutout(state.selectedPoseRaw, Number($('#bg-tol').value) || 28);
+    const cutout = await trimAndFitCutout(rawCut);
+    state.selectedPoseCutout = cutout;
+    $('#preview-img').src = cutout;
+    showStatus($('#bg-status'), 'Cutout updated.', 'ok');
+  });
+
+  $('#solid-bg-chk').addEventListener('change', (e) => {
+    $('#preview-stage').classList.toggle('solid', e.target.checked);
+  });
+
+  // Pin placement
+  document.querySelectorAll('[data-active-pin]').forEach((b) => {
+    b.onclick = () => {
+      state.activePin = Number(b.dataset.activePin);
+      document.querySelectorAll('[data-active-pin]').forEach((x) => x.classList.toggle('is-on', x === b));
+    };
+  });
+
+  $('#preview-stage').addEventListener('click', (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+    const y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+    state.pins[state.activePin] = [Math.max(5, Math.min(95, x)), Math.max(5, Math.min(95, y))];
+    const dot = $(`#pin-dot-${state.activePin}`);
+    dot.style.left = state.pins[state.activePin][0] + '%';
+    dot.style.top = state.pins[state.activePin][1] + '%';
+  });
+
+  function resetCreateForm() {
+    state.selectedModelId = null;
+    state.oneOffModelDataUrl = null;
+    state.slotImages = { upper: null, bottom: null, shoes: null };
+    state.poses = [];
+    state.selectedPoseRaw = null;
+    state.selectedPoseCutout = null;
+    state.cutoutReady = false;
+    state.cutoutJobId++;
+    state.pins = [[50, 32], [50, 62], [50, 92]];
+    state.activePin = 0;
+
+    $('#oneoff-model-input').value = '';
+    $('#selected-model-label').textContent = 'No model selected';
+    $('#poses-grid').innerHTML = '';
+    $('#gen-status').hidden = true;
+    $('#bg-status').hidden = true;
+    $('#preview-stage').classList.remove('is-polishing');
+    $('#preview-img').hidden = true;
+    $('#preview-img').src = '';
+    $('#preview-img').classList.remove('is-ready');
+    $('#look-title').value = 'New Runway Look';
+    $('#publish-btn').disabled = true;
+    [0, 1, 2].forEach((i) => {
+      const dot = $(`#pin-dot-${i}`);
+      dot.style.left = state.pins[i][0] + '%';
+      dot.style.top = state.pins[i][1] + '%';
+    });
+    document.querySelectorAll('[data-active-pin]').forEach((x, i) => x.classList.toggle('is-on', i === 0));
+    renderSlots();
+    loadBaseModels();
+  }
+
+  // Publish Look
+  $('#publish-btn').addEventListener('click', async () => {
+    const renderDataUrl = $('#bg-remove-chk').checked ? state.selectedPoseCutout : state.selectedPoseRaw;
+    if (!renderDataUrl || !state.cutoutReady) return;
+    const btn = $('#publish-btn');
+    btn.disabled = true;
+    showStatus($('#publish-status'), 'Saving look...');
+    try {
+      const items = [...document.querySelectorAll('.slot-box')].map((box, i) => {
+        const slot = box.dataset.slot;
+        const sizes = box.querySelector('.slot-sizes').value.split(',').map((s) => s.trim()).filter(Boolean);
+        const originalPrice = Number(box.querySelector('.slot-orig').value) || 0;
+        const discountPct = Math.max(0, Math.min(95, Number(box.querySelector('.slot-disc').value) || 0));
+        return {
+          slot,
+          name: box.querySelector('.slot-name').value.trim() || SLOTS[i].defaultName,
+          vendor: box.querySelector('.slot-vendor').value.trim() || 'After House',
+          originalPrice,
+          discountPct,
+          description: box.querySelector('.slot-desc').value.trim(),
+          addToShop: box.querySelector('.slot-add-shop').checked,
+          sizes: sizes.length ? sizes : ['S', 'M', 'L', 'XL'],
+          productUrl: box.querySelector('.slot-url').value.trim() || '#',
+          isShoe: SLOTS[i].isShoe,
+          isNew: box.querySelector('.slot-new').checked,
+          pinX: state.pins[i][0],
+          pinY: state.pins[i][1],
+          imageDataUrl: state.slotImages[slot],
+        };
+      });
+
+      await api('/api/admin/looks', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: $('#look-title').value.trim() || 'Runway Look',
+          baseModelId: state.selectedModelId,
+          renderDataUrl,
+          bundleDiscountPct: Number($('#bundle-discount').value) || 10,
+          isPublished: $('#publish-now').checked,
+          items,
+        }),
+      });
+      resetCreateForm();
+      showStatus($('#publish-status'), 'Published! Form cleared for your next look — open "View Runway ↗" to see it live.', 'ok');
+    } catch (err) {
+      btn.disabled = false;
+      showStatus($('#publish-status'), err.message, 'err');
+    }
+  });
+
+  // Manage Looks
+  async function loadLooks() {
+    const { looks } = await api('/api/admin/looks');
+    const host = $('#looks-list');
+    if (!looks.length) {
+      host.innerHTML = '<p class="sub">No saved looks yet.</p>';
+      return;
+    }
+    host.innerHTML = looks.map((l) => `
+      <div class="look-item">
+        <img src="${l.modelUrl}" alt="${l.name}">
+        <div class="look-item-head">
+          <strong>${l.name}</strong>
+          <span class="badge ${l.isPublished ? 'live' : ''}">${l.isPublished ? 'Published' : 'Draft'}</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted)">${l.items.map((i) => `${i.name} (₹${i.price})`).join(' · ')}</div>
+        <div style="display:flex;gap:8px;margin-top:auto">
+          <button class="btn sec sm" data-refit-look="${l.id}" data-url="${l.modelUrl}">Fix Framing</button>
+          <button class="btn sec sm" data-toggle-look="${l.id}" data-pub="${l.isPublished ? '1' : '0'}" style="flex:1">${l.isPublished ? 'Unpublish' : 'Publish'}</button>
+          <button class="btn danger sm" data-del-look="${l.id}">Delete</button>
+        </div>
+      </div>
+    `).join('');
+
+    host.querySelectorAll('[data-refit-look]').forEach((b) => {
+      b.onclick = async () => {
+        b.disabled = true;
+        b.textContent = 'Fixing...';
+        try {
+          const res = await fetch(b.dataset.url);
+          const blob = await res.blob();
+          const dataUrl = await new Promise((r) => {
+            const fr = new FileReader();
+            fr.onload = () => r(fr.result);
+            fr.readAsDataURL(blob);
+          });
+          const trimmed = await trimAndFitCutout(dataUrl);
+          await api(`/api/admin/looks/${b.dataset.refitLook}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ renderDataUrl: trimmed }),
+          });
+          loadLooks();
+        } catch (err) {
+          alert(err.message);
+          b.disabled = false;
+          b.textContent = 'Fix Framing';
+        }
+      };
+    });
+
+    host.querySelectorAll('[data-toggle-look]').forEach((b) => {
+      b.onclick = async () => {
+        await api(`/api/admin/looks/${b.dataset.toggleLook}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ isPublished: b.dataset.pub !== '1' }),
+        });
+        loadLooks();
+      };
+    });
+
+    host.querySelectorAll('[data-del-look]').forEach((b) => {
+      b.onclick = async () => {
+        await api(`/api/admin/looks/${b.dataset.delLook}`, { method: 'DELETE' });
+        loadLooks();
+      };
+    });
+  }
+
+  $('#refresh-looks-btn').onclick = loadLooks;
+
+  // Save Base Model
+  $('#save-model-btn').onclick = async () => {
+    const name = $('#new-model-name').value.trim();
+    const file = $('#new-model-file').files?.[0];
+    if (!name || !file) return showStatus($('#model-save-status'), 'Provide a model name and image.', 'err');
+    try {
+      const imageDataUrl = await fileToDataUrl(file, 1200);
+      await api('/api/admin/models', { method: 'POST', body: JSON.stringify({ name, imageDataUrl }) });
+      $('#new-model-name').value = '';
+      $('#new-model-file').value = '';
+      showStatus($('#model-save-status'), 'Base model saved.', 'ok');
+      await loadBaseModels();
+    } catch (err) {
+      showStatus($('#model-save-status'), err.message, 'err');
+    }
+  };
+
+  // Shop Catalog
+  let catImageDataUrl = null;
+  let allCatalogProducts = [];
+
+  $('#cat-category').addEventListener('change', (e) => {
+    $('#cat-sizes').value = e.target.value === 'Footwear' ? '40,41,42,43,44,45,46' : 'S,M,L,XL';
+  });
+
+  $('#cat-file').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    catImageDataUrl = await fileToDataUrl(file, 1024);
+    $('#cat-preview').src = catImageDataUrl;
+    $('#cat-preview').hidden = false;
+  });
+
+  function renderCatalogList() {
+    const filter = $('#cat-filter').value;
+    const rows = filter === 'All' ? allCatalogProducts : allCatalogProducts.filter((p) => p.category === filter);
+    const host = $('#cat-list');
+    if (!rows.length) {
+      host.innerHTML = '<p class="sub">No products in this category yet.</p>';
+      return;
+    }
+    host.innerHTML = rows.map((p) => `
+      <div class="look-item">
+        <img src="${p.imageUrl}" alt="${p.name}" style="aspect-ratio:4/5;object-fit:cover">
+        <div class="look-item-head">
+          <strong style="font-size:12px">${p.name}</strong>
+          <span class="badge ${p.isPublished ? 'live' : ''}">${p.category}</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted)">${p.vendor} · ₹${p.price.toFixed(2)}${p.discountPct > 0 ? ` <s>₹${p.originalPrice.toFixed(2)}</s> (${p.discountPct}% OFF)` : ''}</div>
+        <div style="display:flex;gap:6px;margin-top:auto">
+          <button class="btn sec sm" data-toggle-cat="${p.id}" data-pub="${p.isPublished ? '1' : '0'}" style="flex:1">${p.isPublished ? 'Hide' : 'Show'}</button>
+          <button class="btn danger sm" data-del-cat="${p.id}">Delete</button>
+        </div>
+      </div>
+    `).join('');
+
+    host.querySelectorAll('[data-toggle-cat]').forEach((b) => {
+      b.onclick = async () => {
+        await api(`/api/admin/catalog/${b.dataset.toggleCat}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ isPublished: b.dataset.pub !== '1' }),
+        });
+        loadCatalog();
+      };
+    });
+
+    host.querySelectorAll('[data-del-cat]').forEach((b) => {
+      b.onclick = async () => {
+        await api(`/api/admin/catalog/${b.dataset.delCat}`, { method: 'DELETE' });
+        loadCatalog();
+      };
+    });
+  }
+
+  async function loadCatalog() {
+    const { products } = await api('/api/admin/catalog');
+    allCatalogProducts = products || [];
+    renderCatalogList();
+  }
+
+  function updateCatFinalPrice() {
+    const orig = Number($('#cat-orig-price').value) || 0;
+    const disc = Math.max(0, Math.min(95, Number($('#cat-discount').value) || 0));
+    $('#cat-final-price').value = (orig * (1 - disc / 100)).toFixed(2);
+  }
+  $('#cat-orig-price').addEventListener('input', updateCatFinalPrice);
+  $('#cat-discount').addEventListener('input', updateCatFinalPrice);
+  updateCatFinalPrice();
+
+  $('#cat-filter').onchange = renderCatalogList;
+
+  $('#cat-save-btn').onclick = async () => {
+    const name = $('#cat-name').value.trim();
+    const category = $('#cat-category').value;
+    if (!name || !catImageDataUrl) {
+      return showStatus($('#cat-status'), 'Provide a product name and image.', 'err');
+    }
+    const btn = $('#cat-save-btn');
+    btn.disabled = true;
+    showStatus($('#cat-status'), 'Saving product...');
+    try {
+      const sizes = $('#cat-sizes').value.split(',').map((s) => s.trim()).filter(Boolean);
+      const originalPrice = Number($('#cat-orig-price').value) || 0;
+      const discountPct = Math.max(0, Math.min(95, Number($('#cat-discount').value) || 0));
+      await api('/api/admin/catalog', {
+        method: 'POST',
+        body: JSON.stringify({
+          name,
+          category,
+          vendor: $('#cat-vendor').value.trim() || 'After House',
+          originalPrice,
+          discountPct,
+          description: $('#cat-desc').value.trim(),
+          sizes: sizes.length ? sizes : ['S', 'M', 'L', 'XL'],
+          productUrl: $('#cat-url').value.trim() || '#',
+          isNew: $('#cat-new').checked,
+          isPublished: $('#cat-pub').checked,
+          imageDataUrl: catImageDataUrl,
+        }),
+      });
+      $('#cat-name').value = '';
+      $('#cat-desc').value = '';
+      $('#cat-url').value = '';
+      $('#cat-new').checked = false;
+      $('#cat-file').value = '';
+      $('#cat-preview').hidden = true;
+      $('#cat-preview').src = '';
+      catImageDataUrl = null;
+      showStatus($('#cat-status'), 'Product saved to catalog!', 'ok');
+      await loadCatalog();
+    } catch (err) {
+      showStatus($('#cat-status'), err.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  // Tabs
+  document.querySelectorAll('.tab').forEach((t) => {
+    t.onclick = () => {
+      document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('is-on', x === t));
+      ['create', 'looks', 'catalog', 'models'].forEach((id) => {
+        $(`#tab-${id}`).hidden = t.dataset.tab !== id;
+      });
+      if (t.dataset.tab === 'looks') loadLooks();
+      if (t.dataset.tab === 'catalog') loadCatalog();
+    };
+  });
+
+  // Auth
+  async function initApp() {
+    $('#auth-modal').hidden = true;
+    $('#logout-btn').hidden = false;
+    renderSlots();
+    await loadBaseModels();
+  }
+
+  $('#auth-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const password = $('#admin-pass').value;
+    try {
+      await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password }) });
+      state.token = password;
+      sessionStorage.setItem('runway_admin_token', password);
+      $('#auth-err').hidden = true;
+      await initApp();
+    } catch (err) {
+      showStatus($('#auth-err'), err.message, 'err');
+    }
+  });
+
+  $('#logout-btn').onclick = () => {
+    sessionStorage.removeItem('runway_admin_token');
+    state.token = '';
+    location.reload();
+  };
+
+  if (state.token) {
+    initApp().catch(() => { $('#auth-modal').hidden = false; });
+  }
+</script>
+</body>
+</html>
+

@@ -1,0 +1,13 @@
+worker/
+migrations/
+node_modules/
+.wrangler/
+package.json
+package-lock.json
+wrangler.toml
+.dev.vars
+.gitignore
+.git/
+*.md
+manus-routes.json
+
